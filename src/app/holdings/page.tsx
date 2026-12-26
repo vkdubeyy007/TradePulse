@@ -1,15 +1,30 @@
-import { Box, Typography, Paper } from "@mui/material";
+
+import { Stack, Typography } from "@mui/material";
+import PortfolioSummary from
+  "../features/trading/components/PortfolioSummary";
+import HoldingsTable from
+  "../features/trading/components/HoldingsTable";
 
 export default function HoldingsPage() {
   return (
-    <Box>
-      <Typography variant="h4" gutterBottom>
-        Holdings
-      </Typography>
+    <Stack spacing={3}>
+      <div>
+        <Typography variant="h4">
+          My Holdings
+        </Typography>
 
-      <Typography color="text.secondary">
-        Monitor your portfolio and investments.
-      </Typography>
-    </Box>
+        <Typography
+          color="text.secondary"
+          sx={{ mt: 1 }}
+        >
+          Track your investments and live portfolio
+          performance.
+        </Typography>
+      </div>
+
+      <PortfolioSummary />
+
+      <HoldingsTable />
+    </Stack>
   );
 }
