@@ -1,13 +1,15 @@
 
 import { configureStore } from "@reduxjs/toolkit";
 import tradingReducer from "../features/trading/tradingSlice";
-import marketReducer from  "../features/market/marketSlice";
+import marketReducer from "../features/market/marketSlice";
+import watchlistReducer from "../features/watchlist/watchlistSlice";
 
 export const makeStore = () => {
   return configureStore({
     reducer: {
       trading: tradingReducer,
       market: marketReducer,
+      watchlist: watchlistReducer,
     },
   });
 };

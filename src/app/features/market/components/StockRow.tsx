@@ -9,6 +9,7 @@ import {
 import { useAppSelector } from "../../../store/hooks";
 import { formatCurrency } from "@/utils/currency";
 import { marketSelectors } from "../marketSlice";
+import WatchlistButton from "../../watchlist/components/WatchlistButton"
 
 interface StockRowProps {
   symbol: string;
@@ -40,6 +41,11 @@ function StockRow({ symbol }: StockRowProps) {
 
   return (
     <TableRow hover>
+      
+      <TableCell>
+        <WatchlistButton symbol={stock.symbol} />
+      </TableCell>
+
       <TableCell>
         <Typography sx={{ fontWeight: 600 }}>
           {stock.symbol}
