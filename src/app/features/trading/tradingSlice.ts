@@ -5,6 +5,7 @@ import type {
   TradingState,
 } from "./tradingTypes";
 import { validateOrder } from "./tradingUtils";
+import { restorePersistedState } from "../../store/persistenceActions";
 
 const initialState: TradingState = {
   balancePaise: 100_000_000,
@@ -100,6 +101,14 @@ const tradingSlice = createSlice({
         orders: [],
       };
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(
+      restorePersistedState,
+      (_state, action) => {
+        return action.payload.trading;
+      }
+    );
   },
 });
 

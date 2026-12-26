@@ -1,6 +1,7 @@
 
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
+import { restorePersistedState } from "../../store/persistenceActions";
 
 interface WatchlistState {
   symbols: string[];
@@ -28,6 +29,14 @@ const watchlistSlice = createSlice({
         state.symbols.push(symbol);
       }
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(
+      restorePersistedState,
+      (_state, action) => {
+        return action.payload.watchlist;
+      }
+    );
   },
 });
 

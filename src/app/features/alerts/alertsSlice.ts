@@ -4,6 +4,7 @@ import type {
   AlertsState,
   PriceAlert,
 } from "./alertsTypes";
+import { restorePersistedState } from "../../store/persistenceActions";
 
 interface TriggerAlertPayload {
   id: string;
@@ -47,6 +48,14 @@ const alertsSlice = createSlice({
       });
     },
   },
+  extraReducers: (builder) => {
+  builder.addCase(
+    restorePersistedState,
+    (_state, action) => {
+      return action.payload.alerts;
+    }
+  );
+},
 });
 
 export const {

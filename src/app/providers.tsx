@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
@@ -9,6 +9,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import { makeStore } from "./store/store";
 import theme from "./theme/theme";
 import MarketFeed from "./features/market/MarketFeed";
+import { initializePersistence } from "./services/persistence";
 
 interface ProvidersProps {
   children: ReactNode;
@@ -18,6 +19,11 @@ export default function Providers({
   children,
 }: ProvidersProps) {
   const [store] = useState(makeStore);
+
+  useEffect(() => {
+    const unsubscribe = initializePersistence(store);
+    return unsubscribe;
+  }, [store]);
 
   return (
     <AppRouterCacheProvider>
