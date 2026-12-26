@@ -90,7 +90,7 @@ export default function MarketTable() {
         component={Paper}
         variant="outlined"
       >
-        <Table sx={{ minWidth: 600 }}>
+        <Table sx={{ minWidth: 800  }}>
           <TableHead>
             <TableRow>
               <TableCell>Watch</TableCell>
@@ -103,6 +103,9 @@ export default function MarketTable() {
               </TableCell>
               <TableCell align="right">
                 Change %
+              </TableCell>  
+              <TableCell align="right">
+                Actions
               </TableCell>
             </TableRow>
           </TableHead>
@@ -117,7 +120,7 @@ export default function MarketTable() {
 
             {symbols.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5}>
+                <TableCell colSpan={6}>
                   <Typography
                     align="center"
                     color="text.secondary"

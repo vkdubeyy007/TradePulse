@@ -10,7 +10,7 @@ import { useAppSelector } from "../../../store/hooks";
 import { formatCurrency } from "@/utils/currency";
 import { marketSelectors } from "../marketSlice";
 import WatchlistButton from "../../watchlist/components/WatchlistButton"
-
+import TradeActions from "../../trading/components/TradeActions";
 interface StockRowProps {
   symbol: string;
 }
@@ -41,7 +41,7 @@ function StockRow({ symbol }: StockRowProps) {
 
   return (
     <TableRow hover>
-      
+
       <TableCell>
         <WatchlistButton symbol={stock.symbol} />
       </TableCell>
@@ -75,6 +75,16 @@ function StockRow({ symbol }: StockRowProps) {
           {changePercentage > 0 ? "+" : ""}
           {changePercentage.toFixed(2)}%
         </Typography>
+      </TableCell>
+
+      <TableCell
+        align="right"
+        sx={{
+          width: 250,
+          whiteSpace: "nowrap",
+        }}
+      >
+        <TradeActions symbol={stock.symbol} />
       </TableCell>
     </TableRow>
   );
