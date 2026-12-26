@@ -41,7 +41,7 @@ function StockRow({ symbol }: StockRowProps) {
   return (
     <TableRow hover>
       <TableCell>
-        <Typography sx ={{ fontWeight: 600 }}>
+        <Typography sx={{ fontWeight: 600 }}>
           {stock.symbol}
         </Typography>
 
@@ -58,14 +58,14 @@ function StockRow({ symbol }: StockRowProps) {
       </TableCell>
 
       <TableCell align="right">
-        <Typography color={changeColor}>
+        <Typography sx={{ color: changeColor }}>
           {changePaise > 0 ? "+" : ""}
           {formatCurrency(changePaise)}
         </Typography>
       </TableCell>
 
       <TableCell align="right">
-        <Typography color={changeColor}>
+        <Typography sx={{ color: changeColor }}>
           {changePercentage > 0 ? "+" : ""}
           {changePercentage.toFixed(2)}%
         </Typography>
