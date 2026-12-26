@@ -1,21 +1,41 @@
-import { Box, Typography, Paper } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Chip,
+} from "@mui/material";
+import MarketTable from "./features/market/components/MarketTable";
 
 export default function MarketPage() {
   return (
     <Box>
-      <Typography variant="h4" gutterBottom>
-        Market Overview
-      </Typography>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 2,
+          mb: 3,
+        }}
+      >
+        <Box>
+          <Typography variant="h4" gutterBottom>
+            Market Overview
+          </Typography>
 
-      <Typography color="text.secondary">
-        Monitor stock prices and manage your trades.
-      </Typography>
+          <Typography color="text.secondary">
+            Monitor simulated live stock prices.
+          </Typography>
+        </Box>
 
-      <Paper variant="outlined" sx={{ p: 4, mt: 3 }}>
-        <Typography color="text.secondary">
-          Market data will appear here.
-        </Typography>
-      </Paper>
+        <Chip
+          label="Simulated market feed"
+          color="success"
+          variant="outlined"
+        />
+      </Box>
+
+      <MarketTable />
     </Box>
   );
 }
