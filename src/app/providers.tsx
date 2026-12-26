@@ -1,13 +1,13 @@
 
 "use client";
 
-import { useRef } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { Provider } from "react-redux";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { makeStore } from "./store/store";
-import type { AppStore } from "./store/store";
 import theme from "./theme/theme";
 
 interface ProvidersProps {
@@ -17,18 +17,16 @@ interface ProvidersProps {
 export default function Providers({
   children,
 }: ProvidersProps) {
-  const storeRef = useRef<AppStore | null>(null);
-
-  if (storeRef.current === null) {
-    storeRef.current = makeStore();
-  }
+  const [store] = useState(makeStore);
 
   return (
-    <Provider store={storeRef.current}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        {children}
-      </ThemeProvider>
-    </Provider>
+    <AppRouterCacheProvider>
+      <Provider store={store}>
+        <ThemeProvider theme={theme}>
+          <CssBaseline />
+          {children}
+        </ThemeProvider>
+      </Provider>
+    </AppRouterCacheProvider>
   );
 }
