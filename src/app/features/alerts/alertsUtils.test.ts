@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { hasPriceCrossed } from "./alertsUtils";
+import {
+    getNewlyTriggeredAlerts,
+} from "./alertsUtils";
 
 describe("Price crossing alerts", () => {
     it("triggers when price crosses above target", () => {
@@ -42,5 +45,69 @@ describe("Price crossing alerts", () => {
         expect(
             hasPriceCrossed(10000, 10000, 10000, "ABOVE")
         ).toBe(false);
+    });
+});
+
+describe("Alert notification transitions", () => {
+    const activeAlert = {
+        id: "alert-1",
+        status: "ACTIVE",
+    };
+
+    const triggeredAlert = {
+        id: "alert-1",
+        status: "TRIGGERED",
+    };
+
+    it("detects a newly triggered alert", () => {
+        expect(
+            getNewlyTriggeredAlerts(
+                [activeAlert],
+                [triggeredAlert]
+            )
+        ).toEqual([triggeredAlert]);
+    });
+
+    it("detects multiple simultaneous alerts", () => {
+        const previous = [
+            { id: "1", status: "ACTIVE" },
+            { id: "2", status: "ACTIVE" },
+        ];
+
+        const current = [
+            { id: "1", status: "TRIGGERED" },
+            { id: "2", status: "TRIGGERED" },
+        ];
+
+        expect(
+            getNewlyTriggeredAlerts(previous, current)
+        ).toHaveLength(2);
+    });
+
+    it("does not notify previously triggered alerts again", () => {
+        expect(
+            getNewlyTriggeredAlerts(
+                [triggeredAlert],
+                [triggeredAlert]
+            )
+        ).toEqual([]);
+    });
+
+    it("does not replay restored triggered alerts", () => {
+        expect(
+            getNewlyTriggeredAlerts(
+                [],
+                [triggeredAlert]
+            )
+        ).toEqual([]);
+    });
+
+    it("does not notify deleted alerts", () => {
+        expect(
+            getNewlyTriggeredAlerts(
+                [activeAlert],
+                []
+            )
+        ).toEqual([]);
     });
 });

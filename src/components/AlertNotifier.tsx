@@ -1,15 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, Snackbar } from "@mui/material";
+import {
+    Alert,
+    Box,
+    Snackbar,
+    Typography,
+} from "@mui/material";
 import { useAppStore } from "../app/store/hooks";
+import {
+    getNewlyTriggeredAlerts,
+} from "../app/features/alerts/alertsUtils";
 import { formatCurrency } from "@/utils/currency";
+
+interface AlertNotification {
+    id: string;
+    message: string;
+}
 
 export default function AlertNotifier() {
     const store = useAppStore();
 
-    const [message, setMessage] = useState("");
-    const [open, setOpen] = useState(false);
+    const [notifications, setNotifications] =
+        useState<AlertNotification[]>([]);
 
     const previousAlerts = useRef(
         store.getState().alerts.items
@@ -20,47 +33,63 @@ export default function AlertNotifier() {
             store.getState().alerts.items;
 
         return store.subscribe(() => {
-            const alerts = store.getState().alerts.items;
+            const alerts =
+                store.getState().alerts.items;
 
             const previous = previousAlerts.current;
 
             previousAlerts.current = alerts;
 
-            if (previous === alerts) {
-                return;
-            }
+            if (previous === alerts) return;
 
-            const newlyTriggered = alerts.filter(
-                (alert) =>
-                    alert.status === "TRIGGERED" &&
-                    previous.some(
-                        (item) =>
-                            item.id === alert.id &&
-                            item.status === "ACTIVE"
-                    )
-            );
+            const newlyTriggered =
+                getNewlyTriggeredAlerts(previous, alerts);
 
             if (newlyTriggered.length === 0) {
                 return;
             }
 
-            const latest = newlyTriggered[0];
+            const newNotifications =
+                newlyTriggered.map((alert) => ({
+                    id: alert.id,
+                    message:
+                        `${alert.symbol} crossed ` +
+                        `${alert.direction.toLowerCase()} ` +
+                        `${formatCurrency(alert.targetPricePaise)}.`,
+                }));
 
-            const notification =
-                newlyTriggered.length > 1
-                    ? `${newlyTriggered.length} price alerts triggered.`
-                    : `${latest.symbol} crossed ${latest.direction.toLowerCase()} ${formatCurrency(latest.targetPricePaise)}.`;
-
-            setMessage(notification);
-            setOpen(true);
+            setNotifications((current) => [
+                ...current,
+                ...newNotifications,
+            ]);
         });
     }, [store]);
 
+    function dismissNotifications() {
+        const displayedIds = new Set(
+            notifications.map((item) => item.id)
+        );
+
+        setNotifications((current) =>
+            current.filter(
+                (item) => !displayedIds.has(item.id)
+            )
+        );
+    }
+
     return (
         <Snackbar
-            open={open}
+            key={
+                notifications[notifications.length - 1]?.id
+                ?? "empty"
+            }
+            open={notifications.length > 0}
             autoHideDuration={6000}
-            onClose={() => setOpen(false)}
+            onClose={(_, reason) => {
+                if (reason !== "clickaway") {
+                    dismissNotifications();
+                }
+            }}
             anchorOrigin={{
                 vertical: "top",
                 horizontal: "right",
@@ -69,9 +98,28 @@ export default function AlertNotifier() {
             <Alert
                 severity="info"
                 variant="filled"
-                onClose={() => setOpen(false)}
+                onClose={dismissNotifications}
+                sx={{ maxWidth: 450 }}
             >
-                {message}
+                <Typography sx={{ fontWeight: 600 }}>
+                    Price alerts triggered
+                </Typography>
+
+                <Box
+                    component="ul"
+                    sx={{
+                        pl: 2,
+                        my: 1,
+                        maxHeight: 240,
+                        overflowY: "auto",
+                    }}
+                >
+                    {notifications.map((notification) => (
+                        <li key={notification.id}>
+                            {notification.message}
+                        </li>
+                    ))}
+                </Box>
             </Alert>
         </Snackbar>
     );
