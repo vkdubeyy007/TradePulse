@@ -8,6 +8,10 @@ import {
   useAppSelector,
 } from "../../../store/hooks";
 import { toggleWatchlist } from "../watchlistSlice";
+import {
+  selectActiveWatchlist,
+  selectActiveWatchlistSymbols,
+} from "../watchlistSelectors";
 
 interface WatchlistButtonProps {
   symbol: string;
@@ -19,7 +23,11 @@ export default function WatchlistButton({
   const dispatch = useAppDispatch();
 
   const isWatchlisted = useAppSelector((state) =>
-    state.watchlist.symbols.includes(symbol)
+    selectActiveWatchlistSymbols(state).includes(symbol)
+  );
+
+  const hasActiveWatchlist = useAppSelector(
+    (state) => Boolean(selectActiveWatchlist(state))
   );
 
   const label = isWatchlisted
@@ -31,9 +39,11 @@ export default function WatchlistButton({
       <IconButton
         aria-label={label}
         aria-pressed={isWatchlisted}
-        onClick={() =>
-          dispatch(toggleWatchlist(symbol))
-        }
+        disabled={!hasActiveWatchlist}
+        onClick={(event) => {
+          event.stopPropagation();
+          dispatch(toggleWatchlist(symbol));
+        }}
         color={isWatchlisted ? "warning" : "default"}
         size="small"
       >

@@ -23,6 +23,11 @@ import { selectFilteredSymbols } from "../marketSelectors";
 import StockRow from "./StockRow";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
+import WatchlistControls from
+  "../../watchlist/components/WatchlistControls";
+import {
+  selectActiveWatchlistSymbols,
+} from "../../watchlist/watchlistSelectors";
 
 type MarketFilter = "all" | "watchlist";
 
@@ -41,7 +46,7 @@ export default function MarketTable() {
   );
 
   const watchlistCount = useAppSelector(
-    (state) => state.watchlist.symbols.length
+    (state) => selectActiveWatchlistSymbols(state).length
   );
 
   return (
@@ -97,6 +102,8 @@ export default function MarketTable() {
           value="watchlist"
         />
       </Tabs>
+
+      <WatchlistControls />
 
       <TableContainer
         component={Paper}

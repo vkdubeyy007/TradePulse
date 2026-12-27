@@ -1,92 +1,193 @@
 import type { AppStore } from "../store/store";
+
 import {
     restorePersistedState,
 } from "../store/persistenceActions";
+
 import type {
     PersistedState,
 } from "../store/persistenceActions";
+
 import {
     triggerAlerts,
 } from "../features/alerts/alertsSlice";
+
 import {
     hasPriceCrossed,
 } from "../features/alerts/alertsUtils";
 
+import {
+    replaceWatchlists,
+} from "../features/watchlist/watchlistSlice";
+
+import {
+    parseWatchlistState,
+} from "../features/watchlist/watchlistPersistence";
+
 const STORAGE_KEY = "tradepulse:v1";
+
+const WATCHLIST_STORAGE_KEY =
+    "tradepulse:watchlists:v2";
+
+type SavedCore = Partial<
+    Omit<PersistedState, "version" | "watchlist">
+> & {
+    version?: number;
+    watchlist?: unknown;
+};
+
+function readStorage(key: string): unknown {
+    try {
+        const raw = localStorage.getItem(key);
+
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
+
+function saveStorage(
+    key: string,
+    data: unknown
+): void {
+    try {
+        localStorage.setItem(
+            key,
+            JSON.stringify(data)
+        );
+    } catch (error) {
+        console.warn(
+            "Unable to save TradePulse data.",
+            error
+        );
+    }
+}
 
 export function initializePersistence(
     store: AppStore
 ): () => void {
-    // Restore saved data before subscribing.
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+    const saved = readStorage(
+        STORAGE_KEY
+    ) as SavedCore | null;
 
-        if (raw) {
-            const saved = JSON.parse(raw) as PersistedState;
+    const savedWatchlist = parseWatchlistState(
+        readStorage(WATCHLIST_STORAGE_KEY)
+    );
 
-            if (
-                saved?.version === 1 &&
-                Number.isSafeInteger(
-                    saved.trading?.balancePaise
-                ) &&
-                saved.trading.balancePaise >= 0 &&
-                saved.trading.holdings &&
-                typeof saved.trading.holdings === "object" &&
-                !Array.isArray(saved.trading.holdings) &&
-                Array.isArray(saved.trading.orders) &&
-                Array.isArray(saved.watchlist?.symbols) &&
-                saved.watchlist.symbols.every(
-                    (symbol) => typeof symbol === "string"
-                ) &&
-                Array.isArray(saved.alerts?.items)
-            ) {
-                store.dispatch(restorePersistedState(saved));
-            }
-        }
-    } catch (error) {
-        console.warn(
-            "Unable to restore TradePulse data.",
-            error
+    // Support previously saved watchlist data.
+    const legacyWatchlist = parseWatchlistState(
+        saved?.watchlist
+    );
+
+    const watchlist =
+        savedWatchlist ??
+        legacyWatchlist ??
+        store.getState().watchlist;
+
+    store.dispatch(replaceWatchlists(watchlist));
+
+    if (!savedWatchlist && legacyWatchlist) {
+        saveStorage(
+            WATCHLIST_STORAGE_KEY,
+            watchlist
+        );
+    }
+
+    if (
+        saved &&
+        (saved.version === 1 || saved.version === 2) &&
+        saved.trading &&
+        Number.isSafeInteger(
+            saved.trading.balancePaise
+        ) &&
+        saved.trading.balancePaise >= 0 &&
+        saved.trading.holdings &&
+        typeof saved.trading.holdings === "object" &&
+        !Array.isArray(saved.trading.holdings) &&
+        Array.isArray(saved.trading.orders) &&
+        saved.alerts &&
+        Array.isArray(saved.alerts.items)
+    ) {
+        store.dispatch(
+            restorePersistedState({
+                version: 2,
+                trading: saved.trading,
+                watchlist,
+                alerts: saved.alerts,
+            })
         );
     }
 
     let previousState = store.getState();
 
-    const unsubscribe = store.subscribe(() => {
-        const currentState = store.getState();
+    let isApplyingRemoteWatchlist = false;
 
-        const oldState = previousState;
-
-        // Update the snapshot before any nested dispatch.
-        previousState = currentState;
-
-        // Persist only when user-related state changes.
+    function handleStorage(event: StorageEvent) {
         if (
-            oldState.trading !== currentState.trading ||
-            oldState.watchlist !== currentState.watchlist ||
-            oldState.alerts !== currentState.alerts
+            event.storageArea !== localStorage ||
+            event.key !== WATCHLIST_STORAGE_KEY ||
+            !event.newValue
         ) {
-            const data: PersistedState = {
-                version: 1,
-                trading: currentState.trading,
-                watchlist: currentState.watchlist,
-                alerts: currentState.alerts,
-            };
-
-            try {
-                localStorage.setItem(
-                    STORAGE_KEY,
-                    JSON.stringify(data)
-                );
-            } catch (error) {
-                console.warn(
-                    "Unable to save TradePulse data.",
-                    error
-                );
-            }
+            return;
         }
 
-        // Ignore actions that did not change market data.
+        try {
+            const incoming = parseWatchlistState(
+                JSON.parse(event.newValue)
+            );
+
+            if (!incoming) return;
+
+            isApplyingRemoteWatchlist = true;
+
+            store.dispatch(
+                replaceWatchlists(incoming)
+            );
+        } catch (error) {
+            console.warn(
+                "Unable to synchronize watchlists.",
+                error
+            );
+        } finally {
+            isApplyingRemoteWatchlist = false;
+        }
+    }
+
+    window.addEventListener(
+        "storage",
+        handleStorage
+    );
+
+    const unsubscribe = store.subscribe(() => {
+        const currentState = store.getState();
+        const oldState = previousState;
+
+        previousState = currentState;
+
+        // Watchlists have an independent storage key.
+        if (
+            oldState.watchlist !== currentState.watchlist &&
+            !isApplyingRemoteWatchlist
+        ) {
+            saveStorage(
+                WATCHLIST_STORAGE_KEY,
+                currentState.watchlist
+            );
+        }
+
+        // Persist trading and alerts independently.
+        if (
+            oldState.trading !== currentState.trading ||
+            oldState.alerts !== currentState.alerts
+        ) {
+            saveStorage(STORAGE_KEY, {
+                version: 2,
+                trading: currentState.trading,
+                alerts: currentState.alerts,
+            });
+        }
+
+        // Ignore actions that did not update prices.
         if (
             oldState.market.entities ===
             currentState.market.entities
@@ -126,9 +227,18 @@ export function initializePersistence(
             }));
 
         if (crossedAlerts.length > 0) {
-            store.dispatch(triggerAlerts(crossedAlerts));
+            store.dispatch(
+                triggerAlerts(crossedAlerts)
+            );
         }
     });
 
-    return unsubscribe;
+    return () => {
+        unsubscribe();
+
+        window.removeEventListener(
+            "storage",
+            handleStorage
+        );
+    };
 }

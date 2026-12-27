@@ -1,60 +1,64 @@
-
 import { createSelector } from "@reduxjs/toolkit";
 import type { RootState } from "../../store/store";
 import { marketSelectors } from "./marketSlice";
+import { initialStocks } from "./marketData";
+import {
+  selectActiveWatchlistSymbols,
+} from "../watchlist/watchlistSelectors";
+
+const EMPTY_SYMBOLS: string[] = [];
+
+const stockNames = new Map(
+  initialStocks.map((stock) => [
+    stock.symbol,
+    stock.name.toLowerCase(),
+  ])
+);
 
 const selectMarketIds = (state: RootState) =>
   marketSelectors.selectIds(state.market);
 
-const selectWatchlistSymbols = (state: RootState) =>
-  state.watchlist.symbols;
-
-const selectStockCatalog = createSelector(
-  [selectMarketIds],
-  (symbols) => {
-    const catalog = new Map(
-      initialStocks.map((stock) => [
-        stock.symbol,
-        stock.name.toLowerCase(),
-      ])
-    );
-
-    return symbols.map((symbol) => ({
-      symbol,
-      name: catalog.get(symbol) ?? "",
-    }));
-  }
-);
-
-import { initialStocks } from "./marketData";
-
 export const selectFilteredSymbols = createSelector(
   [
-    selectStockCatalog,
-    selectWatchlistSymbols,
+    selectMarketIds,
+
+    (
+      state: RootState,
+      _search: string,
+      watchlistOnly: boolean
+    ) =>
+      watchlistOnly
+        ? selectActiveWatchlistSymbols(state)
+        : EMPTY_SYMBOLS,
+
     (_state: RootState, search: string) =>
       search.trim().toLowerCase(),
+
     (
       _state: RootState,
       _search: string,
       watchlistOnly: boolean
     ) => watchlistOnly,
   ],
-  (stocks, watchlist, search, watchlistOnly) => {
-    const watchedSymbols = new Set(watchlist);
 
-    return stocks
-      .filter((stock) => {
-        const matchesSearch =
-          stock.symbol.toLowerCase().includes(search) ||
-          stock.name.includes(search);
+  (marketIds, watchlist, search, watchlistOnly) => {
+    const availableSymbols = new Set(marketIds);
 
-        const matchesWatchlist =
-          !watchlistOnly ||
-          watchedSymbols.has(stock.symbol);
+    const sourceSymbols = watchlistOnly
+      ? watchlist
+      : marketIds;
 
-        return matchesSearch && matchesWatchlist;
-      })
-      .map((stock) => stock.symbol);
+    return sourceSymbols.filter((symbol) => {
+      if (!availableSymbols.has(symbol)) {
+        return false;
+      }
+
+      const name = stockNames.get(symbol) ?? "";
+
+      return (
+        symbol.toLowerCase().includes(search) ||
+        name.includes(search)
+      );
+    });
   }
 );

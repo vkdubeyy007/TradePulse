@@ -1,35 +1,177 @@
-
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
+
 import { restorePersistedState } from "../../store/persistenceActions";
 
-interface WatchlistState {
-  symbols: string[];
-}
+import {
+  createInitialWatchlistState,
+} from "./watchlistTypes";
 
-const initialState: WatchlistState = {
-  symbols: [],
-};
+import type {
+  WatchlistState,
+} from "./watchlistTypes";
+
+const initialState = createInitialWatchlistState();
 
 const watchlistSlice = createSlice({
   name: "watchlist",
   initialState,
+
   reducers: {
+    createWatchlist(
+      state,
+      action: PayloadAction<{
+        id: string;
+        name: string;
+      }>
+    ) {
+      const { id } = action.payload;
+      const name = action.payload.name.trim();
+
+      if (
+        !name ||
+        state.lists.some(
+          (list) =>
+            list.id === id ||
+            list.name.toLowerCase() === name.toLowerCase()
+        )
+      ) {
+        return;
+      }
+
+      state.lists.push({
+        id,
+        name,
+        symbols: [],
+      });
+
+      state.activeWatchlistId = id;
+    },
+
+    renameWatchlist(
+      state,
+      action: PayloadAction<{
+        id: string;
+        name: string;
+      }>
+    ) {
+      const { id } = action.payload;
+      const name = action.payload.name.trim();
+
+      const list = state.lists.find(
+        (item) => item.id === id
+      );
+
+      if (
+        !list ||
+        !name ||
+        state.lists.some(
+          (item) =>
+            item.id !== id &&
+            item.name.toLowerCase() === name.toLowerCase()
+        )
+      ) {
+        return;
+      }
+
+      list.name = name;
+    },
+
+    deleteWatchlist(
+      state,
+      action: PayloadAction<string>
+    ) {
+      state.lists = state.lists.filter(
+        (list) => list.id !== action.payload
+      );
+
+      if (
+        state.activeWatchlistId === action.payload
+      ) {
+        state.activeWatchlistId =
+          state.lists[0]?.id ?? null;
+      }
+    },
+
+    setActiveWatchlist(
+      state,
+      action: PayloadAction<string>
+    ) {
+      if (
+        state.lists.some(
+          (list) => list.id === action.payload
+        )
+      ) {
+        state.activeWatchlistId = action.payload;
+      }
+    },
+
     toggleWatchlist(
       state,
       action: PayloadAction<string>
     ) {
+      const list = state.lists.find(
+        (item) =>
+          item.id === state.activeWatchlistId
+      );
+
+      if (!list) return;
+
       const symbol = action.payload;
 
-      if (state.symbols.includes(symbol)) {
-        state.symbols = state.symbols.filter(
+      if (list.symbols.includes(symbol)) {
+        list.symbols = list.symbols.filter(
           (item) => item !== symbol
         );
       } else {
-        state.symbols.push(symbol);
+        list.symbols.push(symbol);
       }
     },
+
+    reorderWatchlist(
+      state,
+      action: PayloadAction<{
+        fromIndex: number;
+        toIndex: number;
+      }>
+    ) {
+      const list = state.lists.find(
+        (item) =>
+          item.id === state.activeWatchlistId
+      );
+
+      if (!list) return;
+
+      const { fromIndex, toIndex } = action.payload;
+
+      if (
+        !Number.isInteger(fromIndex) ||
+        !Number.isInteger(toIndex) ||
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= list.symbols.length ||
+        toIndex >= list.symbols.length ||
+        fromIndex === toIndex
+      ) {
+        return;
+      }
+
+      const [symbol] = list.symbols.splice(
+        fromIndex,
+        1
+      );
+
+      list.symbols.splice(toIndex, 0, symbol);
+    },
+
+    replaceWatchlists(
+      _state,
+      action: PayloadAction<WatchlistState>
+    ) {
+      return action.payload;
+    },
   },
+
   extraReducers: (builder) => {
     builder.addCase(
       restorePersistedState,
@@ -40,7 +182,14 @@ const watchlistSlice = createSlice({
   },
 });
 
-export const { toggleWatchlist } =
-  watchlistSlice.actions;
+export const {
+  createWatchlist,
+  renameWatchlist,
+  deleteWatchlist,
+  setActiveWatchlist,
+  toggleWatchlist,
+  reorderWatchlist,
+  replaceWatchlists,
+} = watchlistSlice.actions;
 
 export default watchlistSlice.reducer;
