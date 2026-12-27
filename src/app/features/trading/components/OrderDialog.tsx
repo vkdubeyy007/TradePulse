@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
     Alert,
     Button,
@@ -12,6 +12,8 @@ import {
     Stack,
     TextField,
     Typography,
+    ToggleButton,
+    ToggleButtonGroup,
 } from "@mui/material";
 import {
     useAppDispatch,
@@ -32,11 +34,16 @@ interface OrderDialogProps {
 
 export default function OrderDialog({
     symbol,
-    side,
+    side: initialSide,
     onClose,
     onSuccess,
 }: OrderDialogProps) {
     const dispatch = useAppDispatch();
+
+    const [side, setSide] =
+        useState<OrderSide>(initialSide);
+
+    const isSubmittingRef = useRef(false);
 
     const [quantity, setQuantity] = useState("1");
     const [error, setError] = useState("");
@@ -68,30 +75,44 @@ export default function OrderDialog({
         validQuantity && Number.isSafeInteger(totalPaise);
 
     function handleSubmit() {
-        if (!validQuantity) {
-            setError("Enter a positive whole number.");
+        if (isSubmittingRef.current) {
             return;
         }
 
-        const result = dispatch(
-            placeOrder({
-                symbol,
-                side,
-                quantity: parsedQuantity,
-            })
-        );
-
-        if (!result.success) {
-            setError(result.error);
+        if (!stock || !validQuantity || !validTotal) {
+            setError("Enter a valid positive quantity.");
             return;
         }
 
-        onSuccess(
-            `${side} order executed: ${result.order.quantity} ` +
-            `${symbol} at ${formatCurrency(result.order.pricePaise)}`
-        );
+        isSubmittingRef.current = true;
 
-        onClose();
+        try {
+            const result = dispatch(
+                placeOrder({
+                    symbol,
+                    side,
+                    quantity: parsedQuantity,
+                })
+            );
+
+            if (!result.success) {
+                setError(result.error);
+
+                isSubmittingRef.current = false;
+                return;
+            }
+
+            onSuccess(
+                `${side} order executed: ${result.order.quantity} ` +
+                `${symbol} at ${formatCurrency(result.order.pricePaise)}`
+            );
+
+            onClose();
+        } catch {
+            setError("Unable to complete the order.");
+
+            isSubmittingRef.current = false;
+        }
     }
 
     return (
@@ -107,6 +128,35 @@ export default function OrderDialog({
 
             <DialogContent>
                 <Stack spacing={2} sx={{ pt: 1 }}>
+                    <ToggleButtonGroup
+                        value={side}
+                        exclusive
+                        fullWidth
+                        size="small"
+                        aria-label="Order side"
+                        onChange={(_, value: OrderSide | null) => {
+                            if (value) {
+                                setSide(value);
+                                setError("");
+                            }
+                        }}
+                    >
+                        <ToggleButton
+                            value="BUY"
+                            color="success"
+                            aria-label="Buy shares"
+                        >
+                            BUY
+                        </ToggleButton>
+
+                        <ToggleButton
+                            value="SELL"
+                            color="error"
+                            aria-label="Sell shares"
+                        >
+                            SELL
+                        </ToggleButton>
+                    </ToggleButtonGroup>
                     <Typography color="text.secondary">
                         Current market price
                     </Typography>

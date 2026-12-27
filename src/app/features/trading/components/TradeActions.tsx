@@ -1,35 +1,48 @@
-
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import {
     Alert,
     Button,
     Snackbar,
     Stack,
+    Box,
 } from "@mui/material";
 import OrderDialog from "./OrderDialog";
 import type { OrderSide } from "../tradingTypes";
 
 interface TradeActionsProps {
     symbol: string;
+    ticketSide?: OrderSide | null;
+    onTicketSideChange?: (
+        side: OrderSide | null
+    ) => void;
 }
 
-export default function TradeActions({
+function TradeActions({
     symbol,
+    ticketSide,
+    onTicketSideChange,
 }: TradeActionsProps) {
-    const [side, setSide] =
+    const [internalSide, setInternalSide] =
         useState<OrderSide | null>(null);
 
     const [message, setMessage] = useState("");
 
+    const side =
+        ticketSide === undefined
+            ? internalSide
+            : ticketSide;
+
+    const setSide =
+        onTicketSideChange ?? setInternalSide;
+
     return (
-        <>
+        <Box onClick={(event) => event.stopPropagation()}>
             <Stack
                 direction="row"
                 spacing={1}
                 sx={{
-                    flexDirection: "row",
                     alignItems: "center",
                     justifyContent: "flex-end",
                     flexWrap: "nowrap",
@@ -78,6 +91,8 @@ export default function TradeActions({
                     {message}
                 </Alert>
             </Snackbar>
-        </>
+        </Box>
     );
 }
+
+export default memo(TradeActions);

@@ -105,6 +105,18 @@ export default function MarketTable() {
 
       <WatchlistControls />
 
+      {filter === "watchlist" && (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: "block", mb: 1 }}
+        >
+          {search.trim()
+            ? "Clear search to reorder stocks."
+            : "Drag the handle or use the arrow keys to reorder stocks."}
+        </Typography>
+      )}
+
       <TableContainer
         component={Paper}
         variant="outlined"
@@ -134,6 +146,10 @@ export default function MarketTable() {
               <StockRow
                 key={symbol}
                 symbol={symbol}
+                reorderable={
+                  filter === "watchlist" &&
+                  search.trim() === ""
+                }
               />
             ))}
 

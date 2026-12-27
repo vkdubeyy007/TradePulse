@@ -164,6 +164,43 @@ const watchlistSlice = createSlice({
       list.symbols.splice(toIndex, 0, symbol);
     },
 
+    moveWatchlistSymbol(
+      state,
+      action: PayloadAction<{
+        watchlistId: string;
+        symbol: string;
+        targetSymbol: string;
+      }>
+    ) {
+      const {
+        watchlistId,
+        symbol,
+        targetSymbol,
+      } = action.payload;
+
+      const list = state.lists.find(
+        (item) => item.id === watchlistId
+      );
+
+      if (!list) return;
+
+      const fromIndex = list.symbols.indexOf(symbol);
+
+      const toIndex =
+        list.symbols.indexOf(targetSymbol);
+
+      if (
+        fromIndex === -1 ||
+        toIndex === -1 ||
+        fromIndex === toIndex
+      ) {
+        return;
+      }
+
+      list.symbols.splice(fromIndex, 1);
+      list.symbols.splice(toIndex, 0, symbol);
+    },
+
     replaceWatchlists(
       _state,
       action: PayloadAction<WatchlistState>
@@ -189,6 +226,7 @@ export const {
   setActiveWatchlist,
   toggleWatchlist,
   reorderWatchlist,
+  moveWatchlistSymbol,
   replaceWatchlists,
 } = watchlistSlice.actions;
 
