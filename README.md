@@ -107,10 +107,6 @@ Client-side persistence restores user-related state after hydration. Reference c
 - Price alerts are monitored while the application is running.
 - No backend authentication or multi-device synchronization is implemented.
 
-## AI-Assisted Development
-
-AI tools were used to assist with architectural planning, TypeScript and Next.js learning, implementation guidance, debugging and test case preparation.
-
 ## Live Demo
 
 [Add deployed Netlify URL]
