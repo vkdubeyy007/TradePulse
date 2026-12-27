@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import OrderDialog from "./OrderDialog";
 import type { OrderSide } from "../tradingTypes";
+import Link from "next/link";
 
 interface TradeActionsProps {
     symbol: string;
@@ -86,7 +87,17 @@ function TradeActions({
                 <Alert
                     severity="success"
                     variant="filled"
-                    onClose={() => setMessage("")}
+                    action={
+                        <Button
+                            component={Link}
+                            href="/orders"
+                            color="inherit"
+                            size="small"
+                            onClick={() => setMessage("")}
+                        >
+                            View Orders
+                        </Button>
+                    }
                 >
                     {message}
                 </Alert>

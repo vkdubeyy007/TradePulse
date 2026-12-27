@@ -17,24 +17,21 @@ import {
     TableRow,
     TextField,
     Typography,
+    Button,
 } from "@mui/material";
-
 import { useAppSelector } from "../../../store/hooks";
-
 import {
     selectSortedHoldingSymbols,
 } from "../tradingSelectors";
-
 import type {
     HoldingSortBy,
 } from "../holdingsUtils";
-
 import type {
     OrderSide,
 } from "../tradingTypes";
-
 import HoldingRow from "./HoldingRow";
 import OrderDialog from "./OrderDialog";
+import Link from "next/link";
 
 export default function HoldingsTable() {
     const [sortBy, setSortBy] =
@@ -184,7 +181,17 @@ export default function HoldingsTable() {
                 <Alert
                     severity="success"
                     variant="filled"
-                    onClose={() => setMessage("")}
+                    action={
+                        <Button
+                            component={Link}
+                            href="/orders"
+                            color="inherit"
+                            size="small"
+                            onClick={() => setMessage("")}
+                        >
+                            View Orders
+                        </Button>
+                    }
                 >
                     {message}
                 </Alert>
