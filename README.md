@@ -16,6 +16,8 @@ TradePulse is a responsive stock trading simulator built using Next.js, TypeScri
 - Local storage persistence.
 - Responsive user interface.
 - Automated business logic tests.
+- Real-time in-app price alert notifications with persistent unread status and notification badges.
+- Clear-search functionality for improved user experience.
 
 ## Technology Stack
 
