@@ -15,6 +15,7 @@ import {
   Tab,
   Typography,
   InputAdornment,
+  Chip,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import { useAppSelector } from "../../../store/hooks";
@@ -43,32 +44,39 @@ export default function MarketTable() {
 
   return (
     <Box>
-      <TextField
-        fullWidth
-        size="small"
-        placeholder="Search by symbol or company name"
-        value={search}
-        onChange={(event) =>
-          setSearch(event.target.value)
-        }
-        slotProps={{
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
-          },
-          htmlInput: {
-            "aria-label": "Search stocks",
-          },
-        }}
-        sx={{
-          mb: 2,
-          maxWidth: 450,
-          bgcolor: "background.paper",
-        }}
-      />
+      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+        <TextField
+          fullWidth
+          size="small"
+          placeholder="Search by symbol or company name"
+          value={search}
+          onChange={(event) =>
+            setSearch(event.target.value)
+          }
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            },
+            htmlInput: {
+              "aria-label": "Search stocks",
+            },
+          }}
+          sx={{
+            mb: 2,
+            maxWidth: 450,
+            bgcolor: "background.paper",
+          }}
+        />
+        <Chip
+          label="Simulated market feed"
+          color="success"
+          variant="outlined"
+        />
+      </Box>
 
       <Tabs
         value={filter}
@@ -90,7 +98,7 @@ export default function MarketTable() {
         component={Paper}
         variant="outlined"
       >
-        <Table sx={{ minWidth: 800  }}>
+        <Table sx={{ minWidth: 800 }}>
           <TableHead>
             <TableRow>
               <TableCell>Watch</TableCell>
@@ -103,7 +111,7 @@ export default function MarketTable() {
               </TableCell>
               <TableCell align="right">
                 Change %
-              </TableCell>  
+              </TableCell>
               <TableCell align="right">
                 Actions
               </TableCell>

@@ -8,7 +8,7 @@ import MarketTable from "./features/market/components/MarketTable";
 export default function MarketPage() {
   return (
     <Box>
-      <Box
+      {/* <Box
         sx={{
           display: "flex",
           justifyContent: "space-between",
@@ -33,7 +33,7 @@ export default function MarketPage() {
           color="success"
           variant="outlined"
         />
-      </Box>
+      </Box> */}
 
       <MarketTable />
     </Box>
