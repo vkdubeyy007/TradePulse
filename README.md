@@ -1,36 +1,120 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TradePulse — Stock Trading Simulator
+
+TradePulse is a responsive stock trading simulator built using Next.js, TypeScript, Redux Toolkit and Material UI. It provides a simulated trading experience with dynamic market prices, virtual wallet management, portfolio tracking, order history and price alerts.
+
+## Features
+
+- Simulated live stock price updates.
+- Stock search and watchlist management.
+- BUY and SELL order execution.
+- Virtual wallet with an initial balance of ₹10,00,000.
+- Order validation for insufficient funds, invalid quantities and insufficient holdings.
+- Portfolio tracking with weighted average purchase cost.
+- Live unrealized profit and loss calculations.
+- Historical order execution records.
+- Price-crossing alerts.
+- Local storage persistence.
+- Responsive user interface.
+- Automated business logic tests.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js | Application framework and App Router |
+| TypeScript | Static type checking |
+| React | Component-based user interface |
+| Redux Toolkit | Centralized state management |
+| Material UI | UI components and responsive styling |
+| Vitest | Automated testing |
+| Local Storage | Client-side persistence |
+| Netlify | Application deployment |
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- A Node.js version compatible with the project's dependencies.
+- npm
+- Git
+
+### Installation
+
+```bash
+git clone https://github.com/vkdubeyy007/TradePulse.git
+cd TradePulse
+npm ci
+```
+
+### Start the Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Run Automated Tests
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run test
+```
 
-## Learn More
+### Code Quality Checks
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx tsc --noEmit
+npx eslint .
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Production Build
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run build
+npm run start
+```
 
-## Deploy on Vercel
+## Architecture and Design Decisions
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The application follows a feature-based architecture, separating market data, trading operations, watchlist management and price alerts.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Redux Toolkit provides centralized state management. Market data is normalized using an entity adapter, enabling efficient stock lookup and granular component subscriptions.
+
+Trading operations use Redux thunks for validation and coordination. Wallet balance, holdings and order history are updated together through a single reducer action.
+
+Financial amounts are represented in integer paise to minimize floating-point precision issues. Portfolio valuation and unrealized profit and loss are derived from existing holdings and current market prices.
+
+Client-side persistence restores user-related state after hydration. Reference comparisons prevent unnecessary local storage writes during market price updates.
+
+## Performance Considerations
+
+- Normalized market state.
+- Memoized selectors.
+- Granular Redux subscriptions.
+- Memoized stock and holding rows.
+- Reusable UI components.
+- Derived portfolio calculations.
+- Conditional persistence writes.
+- Cleanup of subscriptions and market timers.
+
+## Assumptions and Limitations
+
+- Stock prices and transactions are simulated.
+- No real money or brokerage integration is involved.
+- Orders are executed immediately at the latest available simulated price.
+- Brokerage charges, taxes and short selling are not supported.
+- User data is stored locally in the browser.
+- Price alerts are monitored while the application is running.
+- No backend authentication or multi-device synchronization is implemented.
+
+## AI-Assisted Development
+
+AI tools were used to assist with architectural planning, TypeScript and Next.js learning, implementation guidance, debugging and test case preparation.
+
+## Live Demo
+
+[Add deployed Netlify URL]
+
+## Author
+
+Vaibhav Dubey
