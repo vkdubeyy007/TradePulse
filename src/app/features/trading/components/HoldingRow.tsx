@@ -1,27 +1,45 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useCallback } from "react";
 import {
     TableCell,
     TableRow,
     Typography,
+    Button,
 } from "@mui/material";
 import { useAppSelector } from "../../../store/hooks";
 import { formatCurrency } from "@/utils/currency";
 import { marketSelectors } from "../../../features/market/marketSlice";
 import TradeActions from "./TradeActions";
+import { OrderSide } from "../tradingTypes";
 
 interface HoldingRowProps {
     symbol: string;
+    onOpenTicket: (
+        symbol: string,
+        side: OrderSide
+    ) => void;
 }
 
-function HoldingRow({ symbol }: HoldingRowProps) {
+function HoldingRow({
+    symbol,
+    onOpenTicket,
+}: HoldingRowProps) {
     const holding = useAppSelector(
         (state) => state.trading.holdings[symbol]
     );
 
     const stock = useAppSelector((state) =>
         marketSelectors.selectById(state.market, symbol)
+    );
+
+    const handleTicketSideChange = useCallback(
+        (side: OrderSide | null) => {
+            if (side) {
+                onOpenTicket(symbol, side);
+            }
+        },
+        [symbol, onOpenTicket]
     );
 
     if (!holding) {
@@ -51,11 +69,29 @@ function HoldingRow({ symbol }: HoldingRowProps) {
                 : "text.secondary";
 
     return (
-        <TableRow hover>
+        <TableRow
+            hover
+            onClick={() => onOpenTicket(symbol, "SELL")}
+            sx={{ cursor: "pointer" }}
+        >
             <TableCell>
-                <Typography sx={{ fontWeight: 600 }}>
+                <Button
+                    color="inherit"
+                    aria-label={`Open trade ticket for ${symbol}`}
+                    onClick={(event) => {
+                        event.stopPropagation();
+
+                        onOpenTicket(symbol, "SELL");
+                    }}
+                    sx={{
+                        fontWeight: 600,
+                        p: 0,
+                        minWidth: 0,
+                        textTransform: "none",
+                    }}
+                >
                     {symbol}
-                </Typography>
+                </Button>
             </TableCell>
 
             <TableCell align="right">
@@ -100,8 +136,15 @@ function HoldingRow({ symbol }: HoldingRowProps) {
                 </Typography>
             </TableCell>
 
-            <TableCell align="right">
-                <TradeActions symbol={symbol} />
+            <TableCell
+                align="right"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <TradeActions
+                    symbol={symbol}
+                    ticketSide={null}
+                    onTicketSideChange={handleTicketSideChange}
+                />
             </TableCell>
         </TableRow>
     );

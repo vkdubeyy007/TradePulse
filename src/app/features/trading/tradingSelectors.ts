@@ -1,5 +1,11 @@
 import { createSelector } from "@reduxjs/toolkit";
 import type { RootState } from "../../store/store";
+import {
+  sortHoldingSymbols,
+} from "./holdingsUtils";
+import type {
+  HoldingSortBy,
+} from "./holdingsUtils";
 
 export const selectHoldings = (state: RootState) =>
   state.trading.holdings;
@@ -48,3 +54,23 @@ export const selectPortfolioSummary = createSelector(
     };
   }
 );
+
+export const selectSortedHoldingSymbols =
+  createSelector(
+    [
+      selectHoldings,
+      selectMarketEntities,
+
+      (
+        _state: RootState,
+        sortBy: HoldingSortBy
+      ) => sortBy,
+    ],
+
+    (holdings, entities, sortBy) =>
+      sortHoldingSymbols(
+        holdings,
+        entities,
+        sortBy
+      )
+  );
