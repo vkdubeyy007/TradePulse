@@ -10,6 +10,7 @@ import { makeStore } from "./store/store";
 import theme from "./theme/theme";
 import MarketFeed from "./features/market/MarketFeed";
 import { initializePersistence } from "./services/persistence";
+import AlertNotifier from "@/components/AlertNotifier";
 
 interface ProvidersProps {
   children: ReactNode;
@@ -29,6 +30,7 @@ export default function Providers({
     <AppRouterCacheProvider>
       <Provider store={store}>
         <ThemeProvider theme={theme}>
+          <AlertNotifier />
           <CssBaseline />
           <MarketFeed />
           {children}

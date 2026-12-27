@@ -44,24 +44,34 @@ const alertsSlice = createSlice({
           alert.status = "TRIGGERED";
           alert.triggeredAt = payload.triggeredAt;
           alert.triggeredPricePaise = payload.pricePaise;
+          alert.isRead = false;
+        }
+      });
+    },
+
+    markAllAlertsAsRead(state) {
+      state.items.forEach((alert) => {
+        if (alert.status === "TRIGGERED") {
+          alert.isRead = true;
         }
       });
     },
   },
   extraReducers: (builder) => {
-  builder.addCase(
-    restorePersistedState,
-    (_state, action) => {
-      return action.payload.alerts;
-    }
-  );
-},
+    builder.addCase(
+      restorePersistedState,
+      (_state, action) => {
+        return action.payload.alerts;
+      }
+    );
+  },
 });
 
 export const {
   addAlert,
   removeAlert,
   triggerAlerts,
+  markAllAlertsAsRead,
 } = alertsSlice.actions;
 
 export default alertsSlice.reducer;

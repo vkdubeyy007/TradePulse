@@ -21,6 +21,8 @@ import SearchIcon from "@mui/icons-material/Search";
 import { useAppSelector } from "../../../store/hooks";
 import { selectFilteredSymbols } from "../marketSelectors";
 import StockRow from "./StockRow";
+import IconButton from "@mui/material/IconButton";
+import CloseIcon from "@mui/icons-material/Close";
 
 type MarketFilter = "all" | "watchlist";
 
@@ -47,22 +49,24 @@ export default function MarketTable() {
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <TextField
           fullWidth
-          size="small"
           placeholder="Search by symbol or company name"
           value={search}
-          onChange={(event) =>
-            setSearch(event.target.value)
-          }
+          onChange={(event) => setSearch(event.target.value)}
+          size="small"
           slotProps={{
             input: {
-              startAdornment: (
+              endAdornment: search.length > 0 ? (
                 <InputAdornment position="start">
-                  <SearchIcon />
+                  <IconButton
+                    size="small"
+                    aria-label="Clear search"
+                    onClick={() => setSearch("")}
+                    edge="end"
+                  >
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
                 </InputAdornment>
-              ),
-            },
-            htmlInput: {
-              "aria-label": "Search stocks",
+              ) : null,
             },
           }}
           sx={{

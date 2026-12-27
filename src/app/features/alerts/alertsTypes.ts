@@ -9,6 +9,7 @@ export interface PriceAlert {
   createdAt: string;
   triggeredAt?: string;
   triggeredPricePaise?: number;
+  isRead?: boolean;
 }
 
 export interface AlertsState {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     Alert,
     Box,
@@ -17,10 +17,10 @@ import {
     useAppSelector,
 } from "../../../store/hooks";
 import { formatCurrency } from "@/utils/currency";
-
 import {
     addAlert,
     removeAlert,
+    markAllAlertsAsRead,
 } from "../alertsSlice";
 
 import type { AlertDirection } from "../alertsTypes";
@@ -95,6 +95,18 @@ export default function AlertsPanel() {
         setTarget("");
         setError("");
     }
+
+    const hasUnreadAlerts = alerts.some(
+        (alert) =>
+            alert.status === "TRIGGERED" &&
+            alert.isRead !== true
+    );
+
+    useEffect(() => {
+        if (hasUnreadAlerts) {
+            dispatch(markAllAlertsAsRead());
+        }
+    }, [dispatch, hasUnreadAlerts]);
 
     return (
         <Stack spacing={3}>

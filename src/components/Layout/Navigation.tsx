@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Box, Button } from "@mui/material";
+import { Box, Button, Badge } from "@mui/material";
 import ShowChartIcon from "@mui/icons-material/ShowChart";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
+import { useAppSelector } from "../../app/store/hooks";
+import {
+  selectUnreadAlertCount,
+} from "../../app/features/alerts/alertsSelectors";
 
 const navigationItems = [
   {
@@ -34,6 +38,10 @@ const navigationItems = [
 export default function Navigation() {
   const pathname = usePathname();
 
+  const unreadCount = useAppSelector(
+    selectUnreadAlertCount
+  );
+
   return (
     <Box
       component="nav"
@@ -52,14 +60,32 @@ export default function Navigation() {
       {navigationItems.map((item) => {
         const Icon = item.icon;
         const isActive = pathname === item.href;
+        const isAlerts = item.href === "/alerts";
 
         return (
           <Button
             key={item.href}
             component={Link}
             href={item.href}
-            startIcon={<Icon />}
+            startIcon={
+              isAlerts ? (
+                <Badge
+                  badgeContent={unreadCount}
+                  color="error"
+                  max={99}
+                >
+                  <Icon />
+                </Badge>
+              ) : (
+                <Icon />
+              )
+            }
             aria-current={isActive ? "page" : undefined}
+            aria-label={
+              isAlerts
+                ? `Alerts, ${unreadCount} unread`
+                : item.label
+            }
             sx={{
               flexShrink: 0,
               px: 2,
