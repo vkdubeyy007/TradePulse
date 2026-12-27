@@ -26,3 +26,60 @@ select,
 textarea {
   font: inherit;
 }
+
+
+/* Live stock price flash */
+
+.live-price {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price-flash-up {
+  animation: stock-flash-green 1s ease-out;
+}
+
+.price-flash-down {
+  animation: stock-flash-red 1s ease-out;
+}
+
+@keyframes stock-flash-green {
+
+  0%,
+  45% {
+    background-color: #bbf7d0;
+    color: #15803d;
+  }
+
+  100% {
+    background-color: transparent;
+    color: inherit;
+  }
+}
+
+@keyframes stock-flash-red {
+
+  0%,
+  45% {
+    background-color: #fecaca;
+    color: #b91c1c;
+  }
+
+  100% {
+    background-color: transparent;
+    color: inherit;
+  }
+}
+
+/* Avoid gradual animation for reduced-motion users. */
+@media (prefers-reduced-motion: reduce) {
+
+  .price-flash-up,
+  .price-flash-down {
+    animation-timing-function: steps(1, end);
+  }
+}

@@ -3,6 +3,8 @@ export interface Stock {
   name: string;
   pricePaise: number;
   previousClosePaise: number;
+  tickDirection?: "UP" | "DOWN";
+  tickVersion?: number;
 }
 
 export interface PriceUpdate {

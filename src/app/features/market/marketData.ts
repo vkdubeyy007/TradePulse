@@ -50,4 +50,16 @@ export const initialStocks: Stock[] = [
     pricePaise: 128000,
     previousClosePaise: 127500,
   },
+  {
+    symbol: "LT",
+    name: "Larsen & Toubro",
+    pricePaise: 360000,
+    previousClosePaise: 358500,
+  },
+  {
+    symbol: "BHARTIARTL",
+    name: "Bharti Airtel",
+    pricePaise: 165000,
+    previousClosePaise: 163500,
+  },
 ];

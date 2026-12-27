@@ -9,7 +9,7 @@ import {
   marketSelectors,
   updatePrices,
 } from "./marketSlice";
-import { generatePriceUpdates } from "../../services/marketFeed";
+import { generatePriceUpdates, TICKS_PER_SECOND } from "../../services/marketFeed";
 
 export default function MarketFeed() {
   const dispatch = useAppDispatch();
@@ -23,8 +23,10 @@ export default function MarketFeed() {
 
       const updates = generatePriceUpdates(stocks);
 
-      dispatch(updatePrices(updates));
-    }, 1000);
+      if (updates.length > 0) {
+        dispatch(updatePrices(updates));
+      }
+    }, 1000 / TICKS_PER_SECOND);
 
     return () => {
       clearInterval(intervalId);

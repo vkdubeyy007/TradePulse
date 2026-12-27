@@ -11,6 +11,7 @@ import { formatCurrency } from "@/utils/currency";
 import { marketSelectors } from "../marketSlice";
 import WatchlistButton from "../../watchlist/components/WatchlistButton"
 import TradeActions from "../../trading/components/TradeActions";
+import Box from "@mui/material/Box";
 interface StockRowProps {
   symbol: string;
 }
@@ -39,6 +40,13 @@ function StockRow({ symbol }: StockRowProps) {
         ? "error.main"
         : "text.secondary";
 
+  const flashClass =
+    stock.tickDirection === "UP"
+      ? "price-flash-up"
+      : stock.tickDirection === "DOWN"
+        ? "price-flash-down"
+        : "";
+
   return (
     <TableRow hover>
 
@@ -60,7 +68,12 @@ function StockRow({ symbol }: StockRowProps) {
       </TableCell>
 
       <TableCell align="right">
-        {formatCurrency(stock.pricePaise)}
+        <span
+          key={`${stock.symbol}-${stock.tickVersion ?? 0}`}
+          className={`live-price ${flashClass}`}
+        >
+          {formatCurrency(stock.pricePaise)}
+        </span>
       </TableCell>
 
       <TableCell align="right">

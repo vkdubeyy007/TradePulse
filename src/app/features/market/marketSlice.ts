@@ -23,15 +23,32 @@ const marketSlice = createSlice({
       state,
       action: PayloadAction<PriceUpdate[]>
     ) {
-      marketAdapter.updateMany(
-        state,
-        action.payload.map((update) => ({
-          id: update.symbol,
-          changes: {
-            pricePaise: update.pricePaise,
-          },
-        }))
-      );
+      action.payload.forEach((update) => {
+        const stock = state.entities[update.symbol];
+
+        if (!stock) {
+          return;
+        }
+
+        const previousPrice = stock.pricePaise;
+        const nextPrice = update.pricePaise;
+
+        if (
+          !Number.isSafeInteger(nextPrice) ||
+          nextPrice <= 0 ||
+          previousPrice === nextPrice
+        ) {
+          return;
+        }
+
+        stock.tickDirection =
+          nextPrice > previousPrice ? "UP" : "DOWN";
+
+        stock.tickVersion =
+          (stock.tickVersion ?? 0) + 1;
+
+        stock.pricePaise = nextPrice;
+      });
     },
   },
 });
