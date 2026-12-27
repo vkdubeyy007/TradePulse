@@ -109,7 +109,7 @@ Client-side persistence restores user-related state after hydration. Reference c
 
 ## Live Demo
 
-[Add deployed Netlify URL]
+https://tradepulsetradingapp.netlify.app/
 
 ## Author
 
